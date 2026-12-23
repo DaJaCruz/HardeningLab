@@ -1,0 +1,17 @@
+# Local backups
+*backup*.html
+*backup*.md
+
+# Temporary installation files
+*.tmp
+.hl02*
+.hardeninglab*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+*~
+
+# Editors
+.vscode/
+.idea/

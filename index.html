@@ -1,0 +1,2653 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>HardeningLab — Interactive Hardening Explorer</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+:root{
+ --blue:#005b87;
+ --orange:#c65d21;
+ --green:#337a68;
+ --ink:#24292e;
+ --muted:#656c75;
+ --border:#d9dcdf;
+}
+
+body{
+ margin:0;
+ background:#f6f7f8;
+ color:var(--ink);
+ font-family:Arial,Helvetica,sans-serif;
+ font-size:13px;
+}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:15px;
+ background:white;
+ padding:20px 30px;
+ border-bottom:1px solid var(--border);
+}
+
+.logo{
+ font-size:29px;
+ font-weight:700;
+ letter-spacing:-1px;
+}
+
+.logo span{color:var(--blue)}
+
+.subtitle{
+ color:var(--muted);
+ font-size:12px;
+ margin-top:5px;
+}
+
+.badge{
+ font-size:11px;
+ padding:8px 12px;
+ border:1px solid var(--border);
+ letter-spacing:1px;
+ color:var(--blue);
+}
+
+main{
+ display:grid;
+ grid-template-columns:310px minmax(0,1fr);
+ gap:20px;
+ padding:22px;
+ max-width:1800px;
+ margin:auto;
+}
+
+aside,.dashboard{
+ display:flex;
+ flex-direction:column;
+ gap:16px;
+ min-width:0;
+}
+
+.card{
+ background:white;
+ border:1px solid var(--border);
+ border-radius:3px;
+ padding:19px;
+ min-width:0;
+}
+
+h2{
+ font-size:16px;
+ margin:0;
+ font-weight:600;
+}
+
+h3{
+ margin:0 0 16px;
+ font-size:11px;
+ color:var(--blue);
+ letter-spacing:1.4px;
+ text-transform:uppercase;
+}
+
+.small{
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.55;
+}
+
+label{
+ display:block;
+ font-size:12px;
+ margin:10px 0 7px;
+}
+
+.check{
+ display:flex;
+ gap:7px;
+ align-items:center;
+}
+
+input[type=range]{
+ width:100%;
+ accent-color:var(--blue);
+ cursor:pointer;
+ margin:10px 0;
+}
+
+input[type=checkbox]{
+ accent-color:var(--blue);
+}
+
+input[type=number],select{
+ background:white;
+ border:1px solid #cdd1d5;
+ padding:8px;
+ border-radius:2px;
+ color:var(--ink);
+ font:inherit;
+ width:100%;
+ min-width:0;
+}
+
+button{
+ background:white;
+ color:var(--ink);
+ padding:8px 12px;
+ border:1px solid #ccd1d5;
+ border-radius:2px;
+ cursor:pointer;
+ font:inherit;
+}
+
+button:hover{background:#f1f5f7}
+
+button.primary{
+ color:white;
+ background:var(--blue);
+ border-color:var(--blue);
+}
+
+.buttons{
+ display:flex;
+ gap:8px;
+ margin-top:12px;
+ flex-wrap:wrap;
+}
+
+.buttons button{flex:1}
+
+#speed{width:85px}
+
+.plots{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px;
+}
+
+.metrics{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:16px;
+}
+
+.metric{
+ text-align:center;
+ padding:16px 8px;
+ font-size:12px;
+ color:var(--muted);
+}
+
+.metric strong{
+ display:block;
+ margin:8px 0;
+ font-size:25px;
+ font-weight:600;
+ color:var(--blue);
+ font-variant-numeric:tabular-nums;
+}
+
+.plothead{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+
+.plothead button{
+ padding:5px 10px;
+ font-size:11px;
+ color:var(--muted);
+}
+
+canvas{
+ display:block;
+ width:100%;
+ height:330px;
+ border-top:1px solid #e1e3e5;
+}
+
+#surface{
+ cursor:grab;
+ touch-action:none;
+}
+
+#surface:active{cursor:grabbing}
+
+.legend{
+ display:flex;
+ justify-content:center;
+ gap:16px;
+ font-size:12px;
+ color:var(--muted);
+ flex-wrap:wrap;
+ margin-top:8px;
+}
+
+.activeLegend{color:var(--blue)}
+.initialLegend{color:#858d94}
+.referenceLegend{color:var(--orange)}
+
+output{
+ color:var(--blue);
+ font-weight:600;
+ font-size:15px;
+}
+
+#equation{
+ padding:14px 8px;
+ margin:15px 0;
+ background:#f7f8f9;
+ border:1px solid #e1e3e5;
+ font-family:Georgia,serif;
+ font-size:15px;
+ line-height:1.7;
+ text-align:center;
+}
+
+.parameter{
+ border-bottom:1px solid #e7e8ea;
+ padding:8px 0;
+}
+
+.parameterHeader{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+}
+
+.parameterHeader input{
+ width:105px;
+ text-align:right;
+ padding:5px;
+}
+
+.parameterHeader label{
+ margin:0;
+}
+
+#warning{
+ display:none;
+ padding:15px;
+ color:#973b35;
+ background:#fcf2f1;
+ border-left:3px solid #b44940;
+}
+
+footer{
+ text-align:center;
+ color:var(--muted);
+ font-size:12px;
+ padding:22px;
+ border-top:1px solid var(--border);
+ background:white;
+}
+
+a{color:var(--blue)}
+
+@media(max-width:1100px){
+ .plots{grid-template-columns:1fr}
+ .metrics{grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:750px){
+ main{grid-template-columns:1fr;padding:12px}
+ header{padding:18px}
+ canvas{height:290px}
+}
+
+
+.pathInfo{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:12px;
+ text-align:center;
+ font-size:12px;
+ color:var(--muted);
+}
+
+.pathInfo strong{
+ display:block;
+ margin-top:7px;
+ font-size:16px;
+ color:var(--blue);
+}
+
+#hardeningType{
+ margin-bottom:8px;
+}
+
+#equation{
+ overflow-wrap:anywhere;
+}
+
+@media(max-width:850px){
+ .pathInfo{
+  grid-template-columns:repeat(2,1fr);
+ }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+ <div>
+  <div class="logo">Hardening<span>Lab</span></div>
+
+  <div class="subtitle">
+   Interactive exploration of hardening models in metal plasticity
+  </div>
+ </div>
+
+ <div class="badge">
+  VON MISES / HARDENING MODELS
+ </div>
+
+</header>
+
+<main>
+
+ <aside>
+
+  <section class="card">
+
+   <h3>01 / Yield criterion</h3>
+
+   <select disabled>
+    <option>von Mises (1913)</option>
+   </select>
+
+   <p class="small">
+    Isotropic quadratic yield criterion under
+    plane-stress conditions.
+   </p>
+
+  </section>
+
+  <section class="card">
+
+   <h3>02 / Elastic properties</h3>
+
+   <label>Young's modulus E (MPa)</label>
+
+   <input type="number" id="young"
+          value="210000" min="1" step="1000">
+
+  </section>
+
+  <section class="card">
+
+   <h3>03 / Hardening model</h3>
+
+   
+   <label>Hardening type</label>
+
+   <select id="hardeningType">
+    <option value="iso">Isotropic</option>
+    <option value="kin">Kinematic</option>
+   </select>
+
+   <label>Hardening law</label>
+
+   <select id="law"></select>
+
+
+   <div id="equation"></div>
+
+   <div id="parameters"></div>
+
+   <div class="buttons">
+    <button id="resetMaterial">Reset material</button>
+    <button id="randomizeMaterial">Randomize</button>
+   </div>
+
+  </section>
+
+  <section class="card">
+
+   
+   <h3>04 / Loading path</h3>
+
+   <select id="loadingPath">
+
+    <option value="tension">
+     Uniaxial tension
+    </option>
+
+    <option value="compression">
+     Uniaxial compression
+    </option>
+
+    <option value="tc">
+     Tension – Compression
+    </option>
+
+    <option value="ct">
+     Compression – Tension
+    </option>
+
+    <option value="cycle">
+     Fully reversed cycle
+    </option>
+
+   </select>
+
+   <label>Maximum axial strain</label>
+
+   <input
+    type="number"
+    id="amplitude"
+    min="0.0001"
+    max="1"
+    step="0.005"
+    value="0.05"
+   >
+
+   <p class="small">
+    Strain-controlled uniaxial loading.
+    The amplitude defines the maximum
+    absolute axial strain.
+   </p>
+
+  </section>
+
+  <section class="card">
+
+   <h3>05 / Visualization</h3>
+
+
+   <label class="check">
+    <input type="checkbox" id="initial" checked>
+    Show initial surface
+   </label>
+
+   <label class="check">
+    <input type="checkbox" id="intermediate">
+    Show intermediate surfaces
+   </label>
+
+   <label class="check">
+    <input type="checkbox" id="normalized">
+    Normalized stress
+   </label>
+
+   
+
+  </section>
+
+  <section class="card">
+
+   <h3>06 / Comparison</h3>
+
+   <div class="buttons">
+    <button class="primary" id="compare">Compare</button>
+    <button id="clear">Clear</button>
+   </div>
+
+   <p class="small" id="referenceStatus">
+    No reference material selected.
+   </p>
+
+  </section>
+
+  <section class="card">
+
+   <h3>07 / Export</h3>
+
+   <button id="exportCSV">Export curves CSV</button>
+
+  </section>
+
+ </aside>
+
+ <div class="dashboard">
+
+  <div id="warning"></div>
+
+  <div class="metrics">
+
+   <section class="card metric">
+    <div>Initial yield stress</div>
+    <strong id="initialStress">—</strong>
+    <span>MPa</span>
+   </section>
+
+   <section class="card metric">
+    <div>Yield surface radius</div>
+    <strong id="currentStress">—</strong>
+    <span>MPa</span>
+   </section>
+
+   <section class="card metric">
+    <div>Backstress</div>
+    <strong id="modulus">—</strong>
+    <span>MPa</span>
+   </section>
+
+   <section class="card metric">
+    <div>Axial stress</div>
+    <strong id="expansion">—</strong>
+    <span>MPa</span>
+   </section>
+
+  </div>
+
+  <div class="plots">
+
+   <section class="card">
+
+    <div class="plothead">
+     <h2>Yield locus evolution</h2>
+     <button data-png="locus">PNG</button>
+    </div>
+
+    <p class="small">
+     Plane stress · σ₁₂ = 0
+    </p>
+
+    <canvas id="locus"></canvas>
+
+    <div class="legend">
+     <span class="activeLegend">━ Current</span>
+     <span class="initialLegend">┄ Initial</span>
+     <span class="referenceLegend">┄ Reference</span>
+       <span style="color:#ad3939">● Stress state</span>
+       <span style="color:#337a68">● Centre</span>
+    </div>
+
+   </section>
+
+   <section class="card">
+
+    <div class="plothead">
+     <h2>3D yield surface evolution</h2>
+     <button data-png="surface">PNG</button>
+    </div>
+
+    <p class="small">
+     Drag to rotate · Double-click to reset
+    </p>
+
+    <canvas id="surface"></canvas>
+
+    <div class="legend">
+     σ₁₁ · σ₂₂ · σ₁₂
+    </div>
+
+   </section>
+
+  </div>
+
+  
+  <section class="card pathInfo">
+
+   <div>
+    <span>Axial strain</span>
+    <strong id="axialStrain">0.0000</strong>
+   </div>
+
+   <div>
+    <span>Plastic strain</span>
+    <strong id="plasticStrain">0.0000</strong>
+   </div>
+
+   <div>
+    <span>Accumulated plastic strain</span>
+    <strong id="accumulated">0.0000</strong>
+   </div>
+
+   <div>
+    <span>Loading state</span>
+    <strong id="loadingState">Elastic</strong>
+   </div>
+
+  </section>
+
+<section class="card animation">
+
+   <div class="plothead">
+    <h2>Loading path progress</h2>
+    <output id="strainValue">0.1000</output>
+   </div>
+
+   <input type="range" id="strain"
+       min="0" max="1" step="0.0001" value="0.25">
+
+   <div class="buttons">
+
+    <button class="primary" id="play">▶ Play</button>
+
+    <button id="resetStrain">Reset path</button>
+
+    <select id="speed">
+     <option value="0.5">0.5×</option>
+     <option value="1" selected>1×</option>
+     <option value="2">2×</option>
+     <option value="5">5×</option>
+    </select>
+
+   </div>
+
+  </section>
+
+  <div class="plots">
+
+   <section class="card">
+
+    <div class="plothead">
+     <h2 id="hardeningTitle">Hardening curve</h2>
+     <button data-png="hardening">PNG</button>
+    </div>
+
+    <p class="small">
+     <span id="hardeningSubtitle">Yield stress evolution</span>
+    </p>
+
+    <canvas id="hardening"></canvas>
+
+   </section>
+
+   <section class="card">
+
+    <div class="plothead">
+     <h2>Stress–strain response</h2>
+     <button data-png="response">PNG</button>
+    </div>
+
+    <p class="small">
+     <span id="responseSubtitle">Strain-controlled response</span>
+    </p>
+
+    <canvas id="response"></canvas>
+
+   </section>
+
+  </div>
+
+ </div>
+
+</main>
+
+<footer>
+ HardeningLab v0.2 · Daniel J. Cruz ·
+ <a href="mailto:djcruz@ua.pt">djcruz@ua.pt</a>
+</footer>
+
+<script>
+
+const $=id=>document.getElementById(id);
+
+const PI=Math.PI;
+
+const BLUE="#005b87";
+const ORANGE="#c65d21";
+const GREY="#939ba2";
+const GREEN="#337a68";
+const RED="#ad3939";
+const GRID="#e7e9eb";
+
+let reference=null;
+
+let yaw=-0.65;
+let pitch=0.55;
+
+let playing=false;
+let animationId=null;
+let lastTime=null;
+
+let cache=null;
+let cacheKey="";
+
+const definitions={
+
+ s:["Initial stress σ₀ (MPa)",250,10,1500,1],
+
+ H:["Linear modulus H (MPa)",800,0,5000,10],
+
+ K:["Strength K (MPa)",900,10,3000,1],
+
+ e:["Pre-strain ε₀",0.005,0.0001,0.1,0.0001],
+
+ n:["Exponent n",0.22,0.01,1,0.01],
+
+ Q:["Saturation Q (MPa)",300,0,1500,1],
+
+ b:["Saturation rate b",12,0,100,0.1],
+
+ a:["Voce weight α",0.5,0,1,0.01],
+
+ C:["Kinematic modulus C (MPa)",1000,0,30000,10],
+
+ g:["Dynamic recovery γ",10,0,500,0.1]
+};
+
+const laws=[
+
+ {
+  name:"Perfectly plastic",
+  keys:["s"],
+  equation:"σᵧ = σ₀"
+ },
+
+ {
+  name:"Linear",
+  keys:["s","H"],
+  equation:"σᵧ = σ₀ + Hp"
+ },
+
+ {
+  name:"Swift",
+  keys:["K","e","n"],
+  equation:"σᵧ = K(ε₀ + p)ⁿ"
+ },
+
+ {
+  name:"Ludwik",
+  keys:["s","K","n"],
+  equation:"σᵧ = σ₀ + Kpⁿ"
+ },
+
+ {
+  name:"Voce",
+  keys:["s","Q","b"],
+  equation:"σᵧ = σ₀ + Q(1 − exp(−bp))"
+ },
+
+ {
+  name:"Voce + Linear",
+  keys:["s","Q","b","H"],
+  equation:"σᵧ = σ₀ + Q(1 − exp(−bp)) + Hp"
+ },
+
+ {
+  name:"Voce + Swift",
+  keys:["s","Q","b","K","e","n","a"],
+  equation:"σᵧ = α σVoce + (1 − α) σSwift"
+ },
+
+ {
+  name:"Prager",
+  keys:["s","C"],
+  equation:"dX = C dεᵖ"
+ },
+
+ {
+  name:"Armstrong–Frederick",
+  keys:["s","C","g"],
+  equation:"dX = C dεᵖ − γX dp"
+ }
+];
+
+function defaults(){
+
+ return Object.fromEntries(
+  Object.entries(definitions).map(
+   ([key,d])=>[key,d[1]]
+  )
+ );
+}
+
+let values=defaults();
+
+function material(){
+
+ return {
+  law:+$("law").value,
+  E:+$("young").value,
+  ...values
+ };
+}
+
+function configureLaws(selected){
+
+ const kin=$("hardeningType").value==="kin";
+
+ const select=$("law");
+
+ select.replaceChildren();
+
+ laws.forEach((law,i)=>{
+
+  if(kin!==(i>=7))return;
+
+  const option=document.createElement("option");
+
+  option.value=i;
+  option.textContent=law.name;
+
+  select.appendChild(option);
+ });
+
+ select.value=String(selected??(kin?7:2));
+
+ createParameters();
+}
+
+function validMaterial(m){
+
+ if(!Number.isFinite(m.E)||m.E<=0)return false;
+
+ return laws[m.law].keys.every(key=>{
+
+  const d=definitions[key];
+
+  return Number.isFinite(m[key])&&
+   m[key]>=d[2]&&m[key]<=d[3];
+ });
+}
+
+
+function stress(p,m){
+
+ const {s,H,K,e,n,Q,b,a}=m;
+
+ const voce=s+Q*(-Math.expm1(-b*p));
+
+ const swift=K*(e+p)**n;
+
+ switch(m.law){
+
+  case 0:return s;
+
+  case 1:return s+H*p;
+
+  case 2:return swift;
+
+  case 3:return s+K*p**n;
+
+  case 4:return voce;
+
+  case 5:return voce+H*p;
+
+  case 6:return a*voce+(1-a)*swift;
+
+  default:throw Error("Unknown hardening law.");
+ }
+}
+
+function tangent(p,m){
+
+ const {H,K,e,n,Q,b,a}=m;
+
+ const voce=Q*b*Math.exp(-b*p);
+
+ const swift=K*n*(e+p)**(n-1);
+
+ switch(m.law){
+
+  case 0:return 0;
+
+  case 1:return H;
+
+  case 2:return swift;
+
+  case 3:
+   return p===0&&n<1
+    ?Infinity
+    :K*n*p**(n-1);
+
+  case 4:return voce;
+
+  case 5:return voce+H;
+
+  case 6:return a*voce+(1-a)*swift;
+ }
+}
+
+function createParameters(){
+
+ const law=laws[+$("law").value];
+
+ $("equation").textContent=law.equation;
+
+ const container=$("parameters");
+
+ container.replaceChildren();
+
+ for(const key of law.keys){
+
+  const [label,initial,min,max,increment]=
+   definitions[key];
+
+  const row=document.createElement("div");
+
+  row.className="parameter";
+
+  row.innerHTML=`
+   <div class="parameterHeader">
+    <label for="num${key}">${label}</label>
+    <input type="number" id="num${key}"
+     min="${min}" max="${max}"
+     step="${increment}" value="${values[key]}">
+   </div>
+
+   <input type="range" id="slider${key}"
+    min="${min}" max="${max}"
+    step="${increment}" value="${values[key]}"
+    aria-label="${label}">
+  `;
+
+  container.appendChild(row);
+
+  const number=$("num"+key);
+  const slider=$("slider"+key);
+
+  slider.addEventListener("input",()=>{
+
+   values[key]=+slider.value;
+
+   number.value=slider.value;
+
+   draw();
+  });
+
+  number.addEventListener("input",()=>{
+
+   values[key]=number.valueAsNumber;
+
+   if(Number.isFinite(values[key])){
+    slider.value=values[key];
+   }
+
+   draw();
+  });
+ }
+}
+
+function canvas(id){
+
+ const el=$(id);
+
+ const d=window.devicePixelRatio||1;
+
+ const w=el.clientWidth;
+ const h=el.clientHeight;
+
+ el.width=Math.round(w*d);
+ el.height=Math.round(h*d);
+
+ const g=el.getContext("2d");
+
+ g.scale(d,d);
+
+ g.fillStyle="white";
+ g.fillRect(0,0,w,h);
+
+ g.font="11px Arial";
+ g.lineJoin="round";
+ g.lineCap="round";
+
+ return {g,w,h};
+}
+
+function line(g,points,color,width=1.5,dash=[]){
+
+ g.beginPath();
+
+ points.forEach(([x,y],i)=>{
+
+  if(i===0)g.moveTo(x,y);
+  else g.lineTo(x,y);
+ });
+
+ g.strokeStyle=color;
+ g.lineWidth=width;
+
+ g.setLineDash(dash);
+ g.stroke();
+ g.setLineDash([]);
+}
+
+function text(g,s,x,y,align="center",color="#606970"){
+
+ g.fillStyle=color;
+ g.textAlign=align;
+ g.fillText(s,x,y);
+}
+
+function dot(g,x,y,color,r=4){
+
+ g.beginPath();
+ g.arc(x,y,r,0,2*PI);
+ g.fillStyle=color;
+ g.fill();
+}
+
+function vmPoint(a,b,r){
+
+ const u=Math.cos(a)*Math.cos(b);
+
+ const v=Math.sin(a)*Math.cos(b)/Math.sqrt(3);
+
+ const z=Math.sin(b)/Math.sqrt(3);
+
+ return [
+  r*(u+v),
+  r*(u-v),
+  r*z
+ ];
+}
+
+// ==================================================
+// Uniaxial constitutive integration
+// ==================================================
+
+function initialState(m){
+
+ return {
+
+  e:0,
+
+  ep:0,
+
+  p:0,
+
+  X:0,
+
+  R:m.law<7?stress(0,m):m.s,
+
+  sig:0,
+
+  state:"Elastic"
+ };
+}
+
+function integrate(m,z,end){
+
+ const d=Math.sign(end-z.e);
+
+ if(!d)return {...z};
+
+ const trial=m.E*(end-z.ep);
+
+ const q=d*(trial-z.X);
+
+ // Elastic loading or unloading.
+
+ if(q<=z.R+1e-10){
+
+  return {
+   ...z,
+   e:end,
+   sig:trial,
+   state:Math.abs(end)<Math.abs(z.e)
+    ?"Unloading":"Elastic"
+  };
+ }
+
+ const gamma=m.law===8?m.g:0;
+
+ // Backstress evolution.
+
+ function X(u){
+
+  if(m.law<7)return 0;
+
+  if(gamma===0){
+
+   return z.X+d*m.C*u;
+  }
+
+  return z.X+
+   (d*m.C-gamma*z.X)*
+   (-Math.expm1(-gamma*u)/gamma);
+ }
+
+ // Yield surface radius.
+
+ function R(u){
+
+  return m.law<7
+   ?stress(z.p+u,m)
+   :m.s;
+ }
+
+ // Scalar consistency equation.
+
+ let lower=0;
+ let upper=Math.abs(end-z.e);
+
+ for(let i=0;i<55;i++){
+
+  const u=(lower+upper)/2;
+
+  const residual=
+   d*(trial-X(u))-m.E*u-R(u);
+
+  if(residual>0){
+
+   lower=u;
+
+  }else{
+
+   upper=u;
+  }
+ }
+
+ const increment=(lower+upper)/2;
+
+ const x=X(increment);
+
+ const r=R(increment);
+
+ return {
+
+  e:end,
+
+  ep:z.ep+d*increment,
+
+  p:z.p+increment,
+
+  X:x,
+
+  R:r,
+
+  sig:x+d*r,
+
+  state:d>0
+   ?"Plastic tension"
+   :"Plastic compression"
+ };
+}
+
+// --------------------------------------------------
+// Strain-controlled loading paths
+// --------------------------------------------------
+
+function loadingTargets(){
+
+ const a=+$("amplitude").value;
+
+ switch($("loadingPath").value){
+
+  case "tension":
+   return [0,a];
+
+  case "compression":
+   return [0,-a];
+
+  case "tc":
+   return [0,a,-a];
+
+  case "ct":
+   return [0,-a,a];
+
+  case "cycle":
+   return [0,a,-a,a];
+
+  default:
+   return [0,a];
+ }
+}
+
+// --------------------------------------------------
+// Build the loading history
+// --------------------------------------------------
+
+function buildHistory(m){
+
+ const targets=loadingTargets();
+
+ let length=0;
+
+ for(let i=1;i<targets.length;i++){
+
+  length+=Math.abs(
+   targets[i]-targets[i-1]
+  );
+ }
+
+ const branches=[];
+
+ const points=[];
+
+ let position=0;
+
+ let z=initialState(m);
+
+ points.push({...z,t:0});
+
+ for(let i=1;i<targets.length;i++){
+
+  const start=targets[i-1];
+  const end=targets[i];
+
+  const distance=Math.abs(end-start);
+
+  const direction=Math.sign(end-start);
+
+  const branch={
+   start,
+   end,
+   from:position/length,
+   to:(position+distance)/length,
+   initial:{...z}
+  };
+
+  branches.push(branch);
+
+  const fractions=[];
+
+  const count=Math.max(
+   80,
+   Math.round(500*distance/length)
+  );
+
+  for(let j=1;j<=count;j++){
+
+   fractions.push(j/count);
+  }
+
+  // Include the exact elastic-plastic transition.
+
+  const yieldStrain=
+   z.ep+(z.X+direction*z.R)/m.E;
+
+  const fraction=
+   (yieldStrain-start)/(end-start);
+
+  if(fraction>0&&fraction<1){
+
+   fractions.push(fraction);
+  }
+
+  fractions.sort((a,b)=>a-b);
+
+  for(const f of fractions){
+
+   const strain=start+(end-start)*f;
+
+   const point=integrate(
+    m,branch.initial,strain
+   );
+
+   points.push({
+    ...point,
+    t:(position+distance*f)/length
+   });
+  }
+
+  z=integrate(m,branch.initial,end);
+
+  position+=distance;
+ }
+
+ return {
+  m,
+  branches,
+  points,
+  initial:initialState(m)
+ };
+}
+
+function stateAt(history,t){
+
+ if(t<=0)return {...history.initial};
+
+ const branch=
+  history.branches.find(b=>t<=b.to+1e-12)
+  ||history.branches.at(-1);
+
+ const f=Math.max(
+  0,
+  Math.min(
+   1,
+   (t-branch.from)/(branch.to-branch.from)
+  )
+ );
+
+ return integrate(
+  history.m,
+  branch.initial,
+  branch.start+(branch.end-branch.start)*f
+ );
+}
+
+function histories(m){
+
+ const key=JSON.stringify({
+  m,
+  reference,
+  targets:loadingTargets()
+ });
+
+ if(key!==cacheKey){
+
+  cache={
+   active:buildHistory(m),
+   ref:reference?buildHistory(reference):null
+  };
+
+  cacheKey=key;
+ }
+
+ return cache;
+}
+
+// --------------------------------------------------
+// Normalization
+// --------------------------------------------------
+
+function divisor(history){
+
+ return $("normalized").checked
+  ?history.initial.R:1;
+}
+
+function displayState(history,z){
+
+ const d=divisor(history);
+
+ return {
+  ...z,
+  X:z.X/d,
+  R:z.R/d,
+  sig:z.sig/d
+ };
+}
+
+function stressUnit(){
+
+ return $("normalized").checked
+  ?"Normalized":"MPa";
+}
+
+function allHistories(data){
+
+ return data.ref
+  ?[data.active,data.ref]
+  :[data.active];
+}
+
+function commonExtent(data){
+
+ let maximum=0;
+
+ for(const history of allHistories(data)){
+
+  const d=divisor(history);
+
+  for(const z of history.points){
+
+   maximum=Math.max(
+    maximum,
+    (Math.abs(z.X)+Math.SQRT2*z.R)/d
+   );
+  }
+ }
+
+ return maximum*1.12;
+}
+
+// ==================================================
+// Yield locus evolution
+// ==================================================
+
+function drawLocus(data,t){
+
+ const {g,w,h}=canvas("locus");
+
+ const extent=commonExtent(data);
+
+ const scale=
+  Math.min(w-85,h-65)/(2*extent);
+
+ const cx=w/2+8;
+ const cy=h/2-5;
+
+ const X=x=>cx+x*scale;
+ const Y=y=>cy-y*scale;
+
+ for(let i=-3;i<=3;i++){
+
+  const v=i*extent/3;
+
+  const label=$("normalized").checked
+   ?v.toFixed(2):v.toFixed(0);
+
+  line(g,[
+   [X(v),Y(-extent)],
+   [X(v),Y(extent)]
+  ],i===0?GREY:GRID,1);
+
+  line(g,[
+   [X(-extent),Y(v)],
+   [X(extent),Y(v)]
+  ],i===0?GREY:GRID,1);
+
+  if(i!==0){
+
+   text(g,label,X(v),cy+14);
+
+   text(
+    g,label,cx-7,Y(v)+4,"right"
+   );
+  }
+ }
+
+ function ellipse(z,color,width,dash=[]){
+
+  const points=[];
+
+  for(let i=0;i<=180;i++){
+
+   const [x,y]=vmPoint(
+    i*2*PI/180,0,z.R
+   );
+
+   points.push([
+    X(x+z.X),
+    Y(y)
+   ]);
+  }
+
+  line(g,points,color,width,dash);
+ }
+
+ const active=data.active;
+
+ const current=displayState(
+  active,stateAt(active,t)
+ );
+
+ if($("initial").checked){
+
+  ellipse(
+   displayState(active,active.initial),
+   GREY,1.6,[5,4]
+  );
+ }
+
+ if($("intermediate").checked){
+
+  for(let i=1;i<=4;i++){
+
+   const z=displayState(
+    active,stateAt(active,t*i/5)
+   );
+
+   ellipse(z,"#a3c1cf",1);
+  }
+ }
+
+ if(data.ref){
+
+  const ref=displayState(
+   data.ref,stateAt(data.ref,t)
+  );
+
+  ellipse(ref,ORANGE,2,[6,4]);
+ }
+
+ ellipse(current,BLUE,2.4);
+
+ // Backstress vector.
+
+ if(Math.abs(current.X)>1e-10){
+
+  const x=X(current.X);
+
+  const direction=Math.sign(current.X);
+
+  line(g,[
+   [X(0),cy],
+   [x,cy]
+  ],GREEN,2);
+
+  line(g,[
+   [x-7*direction,cy-4],
+   [x,cy],
+   [x-7*direction,cy+4]
+  ],GREEN,2);
+
+  text(
+   g,"X",
+   (X(0)+x)/2,
+   cy-10,
+   "center",
+   GREEN
+  );
+ }
+
+ // Yield surface centre.
+
+ dot(g,X(current.X),cy,GREEN,4.5);
+
+ // Current stress state.
+
+ dot(g,X(current.sig),cy,RED,5);
+
+ text(
+  g,
+  "σ₁₁ ("+stressUnit()+")",
+  w/2,h-7
+ );
+
+ g.save();
+ g.translate(13,h/2);
+ g.rotate(-PI/2);
+
+ text(
+  g,
+  "σ₂₂ ("+stressUnit()+")",
+  0,0
+ );
+
+ g.restore();
+}
+
+// ==================================================
+// Three-dimensional surface evolution
+// ==================================================
+
+function drawSurface(data,t){
+
+ const {g,w,h}=canvas("surface");
+
+ const extent=commonExtent(data);
+
+ const scale=
+  0.39*Math.min(w,h)/extent;
+
+ function project(point){
+
+  const [x,y,z]=point;
+
+  const X=
+   x*Math.cos(yaw)-y*Math.sin(yaw);
+
+  const Y=
+   x*Math.sin(yaw)+y*Math.cos(yaw);
+
+  return [
+   w/2+X*scale,
+
+   h/2-(
+    z*Math.cos(pitch)-
+    Y*Math.sin(pitch)
+   )*scale,
+
+   z*Math.sin(pitch)+
+   Y*Math.cos(pitch)
+  ];
+ }
+
+ const screen=point=>
+  project(point).slice(0,2);
+
+ function point(a,b,state){
+
+  const q=vmPoint(a,b,state.R);
+
+  q[0]+=state.X;
+
+  return q;
+ }
+
+ const axes=[
+  [[1,0,0],"σ₁₁"],
+  [[0,1,0],"σ₂₂"],
+  [[0,0,1],"σ₁₂"]
+ ];
+
+ for(const [axis,label] of axes){
+
+  const end=axis.map(
+   v=>v*extent*1.1
+  );
+
+  const start=end.map(v=>-v);
+
+  line(
+   g,
+   [screen(start),screen(end)],
+   GREY,1,[4,4]
+  );
+
+  const [x,y]=screen(end);
+
+  text(g,label,x,y-5);
+ }
+
+ function wire(z,color,width,dash=[]){
+
+  for(let i=1;i<12;i++){
+
+   const b=-PI/2+i*PI/12;
+
+   const points=[];
+
+   for(let j=0;j<=48;j++){
+
+    points.push(screen(
+     point(j*2*PI/48,b,z)
+    ));
+   }
+
+   line(g,points,color,width,dash);
+  }
+
+  for(let j=0;j<20;j++){
+
+   const a=j*2*PI/20;
+
+   const points=[];
+
+   for(let i=0;i<=24;i++){
+
+    points.push(screen(
+     point(a,-PI/2+i*PI/24,z)
+    ));
+   }
+
+   line(g,points,color,width,dash);
+  }
+ }
+
+ const active=data.active;
+
+ const current=displayState(
+  active,stateAt(active,t)
+ );
+
+ const faces=[];
+
+ for(let i=0;i<20;i++){
+
+  const b1=-PI/2+i*PI/20;
+  const b2=-PI/2+(i+1)*PI/20;
+
+  for(let j=0;j<40;j++){
+
+   const a1=j*2*PI/40;
+   const a2=(j+1)*2*PI/40;
+
+   const points=[
+
+    point(a1,b1,current),
+    point(a2,b1,current),
+    point(a2,b2,current),
+    point(a1,b2,current)
+
+   ].map(project);
+
+   const depth=points.reduce(
+    (sum,q)=>sum+q[2],0
+   )/4;
+
+   faces.push({points,depth});
+  }
+ }
+
+ faces.sort((a,b)=>a.depth-b.depth);
+
+ for(const face of faces){
+
+  g.beginPath();
+
+  face.points.forEach(([x,y],i)=>{
+
+   if(i===0)g.moveTo(x,y);
+
+   else g.lineTo(x,y);
+  });
+
+  g.closePath();
+
+  const light=50+14*face.depth/extent;
+
+  g.fillStyle=
+   "hsla(202,48%,"+light+"%,0.36)";
+
+  g.fill();
+
+  g.strokeStyle="rgba(20,70,100,0.14)";
+  g.lineWidth=0.5;
+
+  g.stroke();
+ }
+
+ if($("initial").checked){
+
+  wire(
+   displayState(active,active.initial),
+   "rgba(90,100,110,0.48)",
+   0.7,
+   [3,3]
+  );
+ }
+
+ if($("intermediate").checked){
+
+  for(let i=1;i<=3;i++){
+
+   wire(
+    displayState(
+     active,stateAt(active,t*i/4)
+    ),
+    "rgba(46,125,155,0.18)",
+    0.5
+   );
+  }
+ }
+
+ const contour=[];
+
+ for(let i=0;i<=120;i++){
+
+  contour.push(screen(
+   point(i*2*PI/120,0,current)
+  ));
+ }
+
+ line(g,contour,BLUE,1.8);
+
+ if(data.ref){
+
+  wire(
+   displayState(
+    data.ref,stateAt(data.ref,t)
+   ),
+   "rgba(198,93,33,0.65)",
+   0.9
+  );
+ }
+
+ const origin=screen([0,0,0]);
+
+ const centre=screen([
+  current.X,0,0
+ ]);
+
+ const stressPoint=screen([
+  current.sig,0,0
+ ]);
+
+ line(g,[origin,centre],GREEN,2);
+
+ dot(
+  g,centre[0],centre[1],
+  GREEN,4.5
+ );
+
+ dot(
+  g,stressPoint[0],stressPoint[1],
+  RED,5
+ );
+
+ text(g,stressUnit(),w/2,h-7);
+}
+
+// ==================================================
+// Mechanical response curves
+// ==================================================
+
+function drawCurve(id,data,t){
+
+ const {g,w,h}=canvas(id);
+
+ const response=id==="response";
+
+ const L=65;
+ const R=20;
+ const T=20;
+ const B=48;
+
+ const W=w-L-R;
+ const H=h-T-B;
+
+ const historiesList=allHistories(data);
+
+ function coordinates(history,z){
+
+  const d=divisor(history);
+
+  if(response){
+
+   return [z.e,z.sig/d];
+  }
+
+  return [
+   z.p,
+   (history.m.law>=7?z.X:z.R)/d
+  ];
+ }
+
+ const all=historiesList.flatMap(
+  history=>history.points.map(
+   z=>coordinates(history,z)
+  )
+ );
+
+ let xmin=Math.min(0,...all.map(q=>q[0]));
+ let xmax=Math.max(0,...all.map(q=>q[0]));
+
+ let ymin=Math.min(0,...all.map(q=>q[1]));
+ let ymax=Math.max(0,...all.map(q=>q[1]));
+
+ if(xmax-xmin<1e-10)xmax=xmin+0.001;
+
+ if(ymax-ymin<1e-10)ymax=ymin+1;
+
+ const xp=(xmax-xmin)*0.04;
+ const yp=(ymax-ymin)*0.10;
+
+ if(xmin<0)xmin-=xp;
+
+ xmax+=xp;
+
+ if(ymin<0)ymin-=yp;
+
+ ymax+=yp;
+
+ const X=x=>L+(x-xmin)/(xmax-xmin)*W;
+ const Y=y=>T+(ymax-y)/(ymax-ymin)*H;
+
+ for(let i=0;i<=5;i++){
+
+  const x=xmin+i*(xmax-xmin)/5;
+
+  const y=ymin+i*(ymax-ymin)/5;
+
+  line(g,[
+   [X(x),T],
+   [X(x),T+H]
+  ],GRID,1);
+
+  line(g,[
+   [L,Y(y)],
+   [L+W,Y(y)]
+  ],GRID,1);
+
+  text(
+   g,x.toFixed(3),
+   X(x),T+H+17
+  );
+
+  text(
+   g,
+   $("normalized").checked
+    ?y.toFixed(2):y.toFixed(0),
+   L-7,Y(y)+4,"right"
+  );
+ }
+
+ line(g,[
+  [X(0),T],
+  [X(0),T+H]
+ ],GREY,1);
+
+ line(g,[
+  [L,Y(0)],
+  [L+W,Y(0)]
+ ],GREY,1);
+
+ function series(history,color,dash=[]){
+
+  function projectState(z){
+
+   const [x,y]=coordinates(history,z);
+
+   return [X(x),Y(y)];
+  }
+
+  const complete=history.points.map(
+   projectState
+  );
+
+  // Preview of the entire loading history.
+
+  g.save();
+  g.globalAlpha=0.25;
+
+  line(g,complete,color,1.5,dash);
+
+  g.restore();
+
+  const current=stateAt(history,t);
+
+  const travelled=history.points
+   .filter(z=>z.t<=t)
+   .map(projectState);
+
+  const q=projectState(current);
+
+  travelled.push(q);
+
+  line(g,travelled,color,2.3,dash);
+
+  dot(g,q[0],q[1],color,4.5);
+ }
+
+ if(data.ref){
+  series(data.ref,ORANGE,[6,4]);
+ }
+
+ series(data.active,BLUE);
+
+ text(
+  g,
+  response
+   ?"Total axial strain ε"
+   :"Accumulated plastic strain p",
+  L+W/2,h-7
+ );
+
+ g.save();
+
+ g.translate(14,T+H/2);
+ g.rotate(-PI/2);
+
+ text(
+  g,
+  "Stress ("+stressUnit()+")",
+  0,0
+ );
+
+ g.restore();
+}
+
+// --------------------------------------------------
+// Numerical indicators
+// --------------------------------------------------
+
+function updateMetrics(data,t){
+
+ const z=stateAt(data.active,t);
+
+ $("initialStress").textContent=
+  data.active.initial.R.toFixed(1);
+
+ $("currentStress").textContent=
+  z.R.toFixed(1);
+
+ $("modulus").textContent=
+  z.X.toFixed(1);
+
+ $("expansion").textContent=
+  z.sig.toFixed(1);
+
+ $("axialStrain").textContent=
+  z.e.toFixed(5);
+
+ $("plasticStrain").textContent=
+  z.ep.toFixed(5);
+
+ $("accumulated").textContent=
+  z.p.toFixed(5);
+
+ $("loadingState").textContent=z.state;
+
+ $("strainValue").value=
+  (100*t).toFixed(1)+"%";
+
+ const kin=data.active.m.law>=7;
+
+ const mixed=data.ref&&
+  (data.ref.m.law>=7)!==kin;
+
+ $("hardeningTitle").textContent=mixed
+  ?"Hardening evolution"
+  :kin?"Backstress evolution":"Hardening curve";
+
+ $("hardeningSubtitle").textContent=mixed
+  ?(kin
+    ?"Active: X · Reference: R"
+    :"Active: R · Reference: X")
+  :kin
+   ?"Backstress X vs. accumulated plastic strain"
+   :"Yield stress R vs. accumulated plastic strain";
+
+ $("responseSubtitle").textContent=
+  $("loadingPath").selectedOptions[0].textContent.trim();
+}
+
+// --------------------------------------------------
+// Rendering controller
+// --------------------------------------------------
+
+function draw(){
+
+ const m=material();
+
+ const amplitude=$("amplitude").valueAsNumber;
+
+ const valid=
+  validMaterial(m)&&
+  Number.isFinite(amplitude)&&
+  amplitude>=0.0001&&
+  amplitude<=1;
+
+ $("compare").disabled=!valid;
+ $("exportCSV").disabled=!valid;
+ $("play").disabled=!valid;
+
+ if(!valid){
+
+  stopAnimation();
+
+  $("warning").style.display="block";
+
+  $("warning").textContent=
+   "Invalid material parameters or loading amplitude.";
+
+  return;
+ }
+
+ $("warning").style.display="none";
+
+ const t=+$("strain").value;
+
+ const data=histories(m);
+
+ updateMetrics(data,t);
+
+ drawLocus(data,t);
+
+ drawSurface(data,t);
+
+ drawCurve("hardening",data,t);
+
+ drawCurve("response",data,t);
+}
+
+// ==================================================
+// Interactive controls
+// ==================================================
+
+function stopAnimation(){
+
+ playing=false;
+
+ lastTime=null;
+
+ if(animationId!==null){
+
+  cancelAnimationFrame(animationId);
+ }
+
+ animationId=null;
+
+ $("play").textContent="▶ Play";
+}
+
+function animate(time){
+
+ if(!playing)return;
+
+ if(lastTime===null)lastTime=time;
+
+ const dt=Math.min(
+  (time-lastTime)/1000,
+  0.1
+ );
+
+ lastTime=time;
+
+ const speed=+$("speed").value;
+
+ const t=Math.min(
+  1,+$("strain").value+dt*speed/15
+ );
+
+ $("strain").value=t;
+
+ draw();
+
+ if(t>=1||!playing){
+
+  stopAnimation();
+
+ }else{
+
+  animationId=requestAnimationFrame(animate);
+ }
+}
+
+$("play").addEventListener("click",()=>{
+
+ if(playing){
+
+  stopAnimation();
+
+  return;
+ }
+
+ if(+$("strain").value>=1){
+
+  $("strain").value=0;
+ }
+
+ playing=true;
+
+ $("play").textContent="Ⅱ Pause";
+
+ animationId=requestAnimationFrame(animate);
+});
+
+$("resetStrain").addEventListener("click",()=>{
+
+ stopAnimation();
+
+ $("strain").value=0;
+
+ draw();
+});
+
+$("hardeningType").addEventListener("change",()=>{
+
+ stopAnimation();
+
+ configureLaws();
+
+ draw();
+});
+
+$("law").addEventListener("change",()=>{
+
+ stopAnimation();
+
+ createParameters();
+
+ draw();
+});
+
+$("loadingPath").addEventListener("change",()=>{
+
+ stopAnimation();
+
+ $("strain").value=0;
+
+ draw();
+});
+
+$("resetMaterial").addEventListener("click",()=>{
+
+ stopAnimation();
+
+ values=defaults();
+
+ $("young").value=210000;
+ $("amplitude").value=0.05;
+ $("strain").value=0;
+
+ createParameters();
+
+ draw();
+});
+
+for(const id of [
+
+ "young",
+ "amplitude",
+ "initial",
+ "intermediate",
+ "normalized"
+
+]){
+
+ $(id).addEventListener("input",draw);
+}
+
+$("strain").addEventListener("input",()=>{
+
+ stopAnimation();
+
+ draw();
+});
+
+// --------------------------------------------------
+// Random material generation
+// --------------------------------------------------
+
+const randomRanges={
+
+ s:[100,800,0],
+
+ H:[100,2500,0],
+
+ K:[400,1800,0],
+
+ e:[0.001,0.030,4],
+
+ n:[0.05,0.45,2],
+
+ Q:[50,800,0],
+
+ b:[2,40,1],
+
+ a:[0,1,2],
+
+ C:[500,15000,0],
+
+ g:[5,150,1]
+};
+
+$("randomizeMaterial").addEventListener(
+ "click",
+ ()=>{
+
+  stopAnimation();
+
+  const selected=laws[+$("law").value];
+
+  for(const key of selected.keys){
+
+   const [min,max,digits]=randomRanges[key];
+
+   values[key]=+(
+    min+(max-min)*Math.random()
+   ).toFixed(digits);
+  }
+
+  createParameters();
+
+  draw();
+ }
+);
+
+// --------------------------------------------------
+// Material comparison
+// --------------------------------------------------
+
+$("compare").addEventListener("click",()=>{
+
+ reference={...material()};
+
+ $("referenceStatus").textContent=
+  "Reference: "+
+  laws[reference.law].name+
+  " · σ₀ = "+
+  initialState(reference).R.toFixed(1)+
+  " MPa";
+
+ draw();
+});
+
+$("clear").addEventListener("click",()=>{
+
+ reference=null;
+
+ $("referenceStatus").textContent=
+  "No reference material selected.";
+
+ draw();
+});
+
+// --------------------------------------------------
+// Interactive 3D rotation
+// --------------------------------------------------
+
+let drag=null;
+
+$("surface").addEventListener("pointerdown",e=>{
+
+ drag=[e.clientX,e.clientY];
+
+ $("surface").setPointerCapture(e.pointerId);
+});
+
+$("surface").addEventListener("pointermove",e=>{
+
+ if(!drag)return;
+
+ yaw+=(e.clientX-drag[0])*0.012;
+
+ pitch=Math.max(
+  -1.5,
+  Math.min(
+   1.5,
+   pitch+(e.clientY-drag[1])*0.012
+  )
+ );
+
+ drag=[e.clientX,e.clientY];
+
+ draw();
+});
+
+for(const event of [
+ "pointerup","pointercancel"
+]){
+
+ $("surface").addEventListener(event,()=>{
+
+  drag=null;
+ });
+}
+
+$("surface").addEventListener("dblclick",()=>{
+
+ yaw=-0.65;
+ pitch=0.55;
+
+ draw();
+});
+
+// --------------------------------------------------
+// Export
+// --------------------------------------------------
+
+function download(name,url){
+
+ const link=document.createElement("a");
+
+ link.href=url;
+ link.download=name;
+
+ document.body.appendChild(link);
+
+ link.click();
+ link.remove();
+}
+
+document.querySelectorAll(
+ "[data-png]"
+).forEach(button=>{
+
+ button.addEventListener("click",()=>{
+
+  const name=button.dataset.png;
+
+  download(
+   "HardeningLab_"+name+".png",
+   $(name).toDataURL("image/png")
+  );
+ });
+});
+
+$("exportCSV").addEventListener("click",()=>{
+
+ const data=histories(material());
+
+ const rows=[
+
+  [
+   "Material",
+   "Law",
+   "Path",
+   "Progress",
+   "Axial_strain",
+   "Plastic_strain",
+   "Accumulated_plastic_strain",
+   "Axial_stress_MPa",
+   "Yield_radius_MPa",
+   "Backstress_MPa",
+   "Positive_yield_limit_MPa",
+   "Negative_yield_limit_MPa",
+   "State"
+  ].join(";")
+ ];
+
+ function append(history,label){
+
+  for(const z of history.points){
+
+   rows.push([
+
+    label,
+
+    laws[history.m.law].name,
+
+    $("loadingPath").value,
+
+    z.t.toFixed(8),
+
+    z.e.toFixed(10),
+
+    z.ep.toFixed(10),
+
+    z.p.toFixed(10),
+
+    z.sig.toFixed(8),
+
+    z.R.toFixed(8),
+
+    z.X.toFixed(8),
+
+    (z.X+z.R).toFixed(8),
+
+    (z.X-z.R).toFixed(8),
+
+    z.state
+
+   ].join(";"));
+  }
+ }
+
+ append(data.active,"Active");
+
+ if(data.ref)append(data.ref,"Reference");
+
+ const url=URL.createObjectURL(
+  new Blob(
+   [rows.join("\n")],
+   {type:"text/csv;charset=utf-8"}
+  )
+ );
+
+ download(
+  "HardeningLab_loading_history.csv",
+  url
+ );
+
+ setTimeout(
+  ()=>URL.revokeObjectURL(url),
+  1000
+ );
+});
+
+window.addEventListener("resize",draw);
+
+
+// ==================================================
+// Numerical consistency tests
+// ==================================================
+
+function selfTest(){
+
+ const results={};
+
+ const prager={
+
+  ...defaults(),
+
+  E:210000,
+
+  law:7,
+
+  s:250,
+
+  C:1000
+ };
+
+ const af={
+
+  ...prager,
+
+  law:8,
+
+  g:10
+ };
+
+ const zero=initialState(prager);
+
+ const strain=0.1+350/prager.E;
+
+ const A=integrate(prager,zero,strain);
+
+ results["Prager forward stress"]=
+  Math.abs(A.sig-350);
+
+ results["Prager backstress"]=
+  Math.abs(A.X-100);
+
+ results["Prager plastic strain"]=
+  Math.abs(A.ep-0.1);
+
+ const B=integrate(
+  prager,
+  A,
+  A.e-500/prager.E
+ );
+
+ results["Prager reverse yield"]=
+  Math.abs(B.sig+150);
+
+ results["Elastic unloading"]=
+  Math.abs(B.ep-A.ep);
+
+ const D=integrate(
+  af,
+  initialState(af),
+  strain
+ );
+
+ const exactAF=
+  af.C/af.g*
+  (1-Math.exp(-af.g*D.p));
+
+ results["Armstrong-Frederick evolution"]=
+  Math.abs(D.X-exactAF);
+
+ const limit={...af,g:0};
+
+ const F=integrate(
+  limit,
+  initialState(limit),
+  strain
+ );
+
+ results["Prager limiting case"]=
+  Math.abs(F.X-A.X);
+
+ let consistency=0;
+
+ for(let law=0;law<9;law++){
+
+  const m={
+   ...defaults(),
+   E:210000,
+   law
+  };
+
+  let z=initialState(m);
+
+  for(const e of [
+   0.01,0.05,0.02,-0.05,0.03
+  ]){
+
+   const next=integrate(m,z,e);
+
+   const elasticError=Math.abs(
+    next.sig-m.E*(next.e-next.ep)
+   );
+
+   const yieldViolation=Math.max(
+    0,
+    Math.abs(next.sig-next.X)-next.R
+   );
+
+   const accumulationViolation=Math.max(
+    0,z.p-next.p
+   );
+
+   consistency=Math.max(
+    consistency,
+    elasticError,
+    yieldViolation,
+    accumulationViolation
+   );
+
+   z=next;
+  }
+ }
+
+ results["Constitutive consistency"]=consistency;
+
+ let surfaceError=0;
+
+ for(let i=0;i<64;i++){
+
+  for(let j=-12;j<=12;j++){
+
+   const [x,y,t]=vmPoint(
+    i*PI/32,
+    j*PI/24,
+    1
+   );
+
+   const q=x*x-x*y+y*y+3*t*t;
+
+   surfaceError=Math.max(
+    surfaceError,
+    Math.abs(q-1)
+   );
+  }
+ }
+
+ results["von Mises surface"]=surfaceError;
+
+ console.table(results);
+
+ const success=Object.values(
+  results
+ ).every(
+  v=>Number.isFinite(v)&&v<1e-6
+ );
+
+ if(!success){
+
+  throw Error(
+   "HardeningLab numerical consistency tests failed."
+  );
+ }
+
+ console.info(
+  "HardeningLab v0.2 numerical tests passed."
+ );
+
+ return true;
+}
+
+
+// Application initialization
+
+try{
+
+ configureLaws(2);
+
+ draw();
+
+ selfTest();
+
+}catch(error){
+
+ console.error(error);
+
+ $("warning").style.display="block";
+
+ $("warning").textContent=error.message;
+}
+
+</script>
+
+</body>
+</html>
