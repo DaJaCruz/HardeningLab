@@ -1,6 +1,8 @@
 # HardeningLab
 
 ![Version](https://img.shields.io/badge/version-0.2-005b87)
+[![License](https://img.shields.io/badge/license-MIT-397654)](LICENSE)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live-005b87)](https://dajacruz.github.io/HardeningLab/)
 
 **An interactive educational tool for exploring hardening models in metal plasticity.**
 
@@ -10,6 +12,12 @@ stress–strain responses.
 
 The application runs entirely in the browser, without installation,
 external dependencies or server-side computation.
+
+
+### [Launch HardeningLab](https://dajacruz.github.io/HardeningLab/)
+
+Explore yield criteria and anisotropic material behaviour with
+[YieldLab](https://dajacruz.github.io/YieldLab/).
 
 ## Available hardening models
 
@@ -168,3 +176,7 @@ HardeningLab can be used to investigate
 **Daniel J. Cruz**  
 University of Aveiro, Portugal  
 [djcruz@ua.pt](mailto:djcruz@ua.pt)
+
+## License
+
+This project is distributed under the [MIT License](LICENSE).
